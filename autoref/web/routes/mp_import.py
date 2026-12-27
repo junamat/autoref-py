@@ -159,7 +159,7 @@ def register(app: FastAPI, server: "WebServer") -> None:
             osu_match_id = row[0]
 
             from ...core.mp_link import MpLink
-            mp_link = MpLink(osu_match_id)
+            mp_link = MpLink(osu_match_id, game_id=None)
 
             async with make_client() as client:
                 imported = await fetch_mp_match(client, mp_link)

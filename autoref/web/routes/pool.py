@@ -63,8 +63,6 @@ def register(app: FastAPI, server: "WebServer") -> None:
             return JSONResponse({
                 "star_rating": round(attrs.star_rating, 2),
                 "max_combo": attrs.max_combo,
-                "ar": round(attrs.approach_rate, 1) if attrs.approach_rate else None,
-                "od": round(attrs.overall_difficulty, 1) if attrs.overall_difficulty else None,
             })
         except Exception:
             logger.exception("failed to fetch beatmap attributes %s mods=%s", beatmap_id, mods)
