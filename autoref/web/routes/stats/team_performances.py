@@ -62,7 +62,8 @@ def register(app: FastAPI, server: "WebServer") -> None:
                       .agg(avg_z=("z", "mean"),
                            avg_score=("score", "mean"),
                            maps_played=("beatmap_id", "nunique"))
-                      .reset_index())
+                      .reset_index()
+                      .sort_values("avg_z", ascending=False, kind="stable"))
 
         rows = []
         for _, r in team_agg.iterrows():
@@ -82,5 +83,4 @@ def register(app: FastAPI, server: "WebServer") -> None:
                 "maps_played":    int(r["maps_played"]),
             })
 
-        rows.sort(key=lambda t: -t["avg_z"])
         return JSONResponse({"teams": rows})

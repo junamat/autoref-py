@@ -8,7 +8,21 @@ if TYPE_CHECKING:
 
 
 def register_all(app: "FastAPI", server: "WebServer") -> None:
-    from . import account, auth, match, match_templates, mp_import, pages, pool, score_editor, settings, setup, stats, users, ws
+    from . import (
+        account,
+        auth,
+        match,
+        match_templates,
+        mp_import,
+        pages,
+        pool,
+        score_editor,
+        settings,
+        setup,
+        stats,
+        users,
+        ws,
+    )
     pages.register(app, server)
     stats.register(app, server)
     pool.register(app, server)

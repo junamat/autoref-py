@@ -135,4 +135,5 @@ class ScoreRepo:
             ),
         )
         self._conn.commit()
+        assert cursor.lastrowid is not None
         return cursor.lastrowid
