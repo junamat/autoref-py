@@ -113,23 +113,30 @@ def test_no_restart_for_other_fields(db):
     assert r.json()["requires_restart"] is False
 
 
+def _stored_keys(db):
+    return {key for (key,) in db._conn.execute("SELECT key FROM settings")}
+
+
 # V9: empty-string secret = unchanged
+# Secrets live only in the running config; they are never written to the database.
 def test_empty_secret_not_overwritten(db):
     cfg = Config(bancho_password="original")
     save_config(db, cfg)
     c = TestClient(make_app(db, cfg), cookies=_host_cookie(db))
-    c.put("/api/settings", json={"bancho_password": ""})
-    reloaded = load_config(db)
-    assert reloaded.bancho_password == "original"
+    r = c.put("/api/settings", json={"bancho_password": ""})
+    assert r.status_code == 200
+    assert cfg.bancho_password == "original"
+    assert "bancho_password" not in _stored_keys(db)
 
 
 def test_nonempty_secret_overwritten(db):
     cfg = Config(bancho_password="old")
     save_config(db, cfg)
     c = TestClient(make_app(db, cfg), cookies=_host_cookie(db))
-    c.put("/api/settings", json={"bancho_password": "new"})
-    reloaded = load_config(db)
-    assert reloaded.bancho_password == "new"
+    r = c.put("/api/settings", json={"bancho_password": "new"})
+    assert r.status_code == 200
+    assert cfg.bancho_password == "new"
+    assert "bancho_password" not in _stored_keys(db)
 
 
 # persistence
